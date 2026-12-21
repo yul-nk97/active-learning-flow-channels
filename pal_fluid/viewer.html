@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which channels need a simulation? · PAL_fluid · Yuri Koide</title>
+<style>
+:root {
+  --ink:#102942; --muted:#49647a; --line:#cfdee7; --grid:#dce7ee;
+  --teal:#00796f; --rust:#b44a16; --cool:#5f7890; --wash:#f4f8fa;
+  --fluid:#99e5d8; --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+* { box-sizing:border-box }
+body {
+  margin:0; background:var(--wash); color:var(--ink);
+  font:15px/1.48 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+h1,h2,h3,p { margin:0 }
+button,select { color:inherit; font:inherit; cursor:pointer }
+button { padding:0; background:none; border:none }
+button:hover,select:hover { background:#edf5f8 }
+:focus-visible { outline:3px solid #146eaf; outline-offset:2px }
+svg { display:block }
+.wrap { width:min(1136px,94%); margin:auto }
+header {
+  background:white; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:3;
+}
+header .wrap,.brand,.head,.legend,.key,.caption,.tools,.decision,.pair button,.badge {
+  display:flex; align-items:center;
+}
+header .wrap,.head,.caption,.pair button { justify-content:space-between }
+header .wrap { height:54px }
+.brand { gap:10px; font-size:17px; font-weight:700; letter-spacing:-.03em }
+.by { font-size:14px; letter-spacing:0; font-weight:500; color:var(--muted);
+  padding-left:13px; margin-left:3px; border-left:1px solid var(--line) }
+.badge { color:#833c15; background:#fff4e8; border:1px solid #f4d5ba; font-size:12px;
+  padding:4px 10px; font-weight:650; border-radius:5px }
+.intro { padding:25px 0 20px }
+h1 { font-size:clamp(28px,3.55vw,43px); letter-spacing:-.05em; font-weight:670; line-height:1.16 }
+.intro p { margin-top:8px; color:var(--muted); max-width:76ch }
+nav { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:9px; margin-bottom:18px }
+nav button {
+  background:white; border:1px solid var(--line); padding:13px 15px; border-radius:7px;
+  flex:1; display:flex; align-items:center; justify-content:space-between; gap:4px;
+  font-weight:650; font-size:15px; line-height:1.3;
+}
+nav small { font-size:13px; font-weight:450; color:var(--muted) }
+nav [aria-pressed=true] { background:var(--ink); color:white; border-color:var(--ink) }
+nav [aria-pressed=true] small { color:#abebdf }
+.grid { display:grid; grid-template-columns:1.23fr 1fr; gap:18px }
+article {
+  min-width:0; background:white; border:1px solid var(--line); border-radius:11px;
+  padding:20px 22px; display:flex; flex-direction:column; scroll-margin-top:65px;
+}
+.head { min-height:32px; gap:8px }
+h2 { font-size:21px; font-weight:650; letter-spacing:-.035em }
+.head p { font-size:14px; color:var(--muted) }
+.head strong { color:var(--ink) }
+.legend { gap:17px; flex-wrap:wrap; margin:9px 0 6px; font-size:12.5px; color:var(--muted) }
+.key { gap:7px }
+.uncertain { --accent:var(--teal) }
+.high_ra { --accent:var(--rust) }
+.screened { --accent:var(--cool) }
+.dot { height:11px; width:11px; background:var(--accent); display:inline-block; border-radius:50%; flex:none }
+.high_ra .dot { border-radius:1px; transform:rotate(45deg); height:10px; width:10px }
+.screened .dot { background:white; border:2px solid var(--accent) }
+#chart { flex:1 0 284px; position:relative }
+#plot { position:absolute; width:100%; height:100%; overflow:visible }
+#plot text { fill:var(--muted); font-size:11.5px }
+#plot text.axis { font-size:12.5px; font-weight:550; fill:var(--ink) }
+#plot .point { cursor:pointer }
+.point .halo { fill:none; stroke:var(--ink); stroke-width:1.7; opacity:0 }
+.point:hover .halo,.point.current .halo { opacity:1 }
+#tooltip {
+  position:absolute; pointer-events:none; background:var(--ink); color:white;
+  font-size:12px; border-radius:5px; padding:6px 9px; white-space:nowrap; text-align:center
+}
+h3 { font-weight:640; font-size:14px; letter-spacing:-.015em }
+.compare { margin-top:10px; border-top:1px solid var(--line); padding-top:13px }
+.compare p { font-size:12px; color:var(--muted) }
+.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:8px }
+.pair button { flex:1; gap:3px; padding:8px 11px; border:1px solid var(--line);
+  font-size:13px; text-align:left; border-radius:6px }
+.pair button[aria-pressed=true] { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); background:var(--wash) }
+.pair .key { font-weight:600 }
+.pair small { font-size:11.5px; color:var(--muted); text-align:right }
+.tools { gap:5px }
+.tools button {
+  border:1px solid var(--line); padding:7px; border-radius:5px; line-height:1
+}
+select { font:600 16px/1.3 var(--mono); letter-spacing:-.025em; padding:4px 2px;
+  background:transparent; color:var(--ink); border:0; margin-left:-6px; max-width:100% }
+#mask { width:100%; height:auto; background:var(--fluid); border-radius:5px; margin:13px 0 7px; overflow:hidden }
+.caption { color:var(--muted); font-size:12px; gap:14px }
+.caption .key:first-child { margin-left:auto }
+.swatch { width:11px; height:11px; background:var(--ink); border-radius:2px }
+.swatch.water { background:var(--fluid) }
+.decision { gap:9px; font-weight:650; font-size:15px; margin:16px 0 3px }
+.decision.uncertain,.decision.high_ra { color:var(--accent) }
+#explanation { color:var(--muted); font-size:13.5px; line-height:1.45; min-height:3em; margin-bottom:12px }
+table { width:100%; border-collapse:collapse; font-size:13px; margin-top:auto }
+th,td { text-align:right; padding:6px 4px; white-space:nowrap }
+td { font-family:var(--mono) }
+th { font-weight:500 }
+th:first-child { text-align:left; padding-left:0 }
+thead { color:var(--muted); font-size:12px }
+tr { border-bottom:1px solid var(--grid) }
+tbody tr:nth-last-child(-n+2) > * { font-weight:650 }
+tbody tr:last-child { color:var(--teal); border-bottom:none }
+tbody tr.missing { color:var(--muted) }
+td[colspan] { font-family:inherit; font-size:12px }
+footer { display:grid; grid-template-columns:1.23fr 1fr; gap:32px; margin:20px 0 28px }
+footer p { color:var(--muted); font-size:13px; margin-top:4px; max-width:72ch }
+footer .meta { font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:9px }
+.caption { justify-content:flex-start }
+.caption #resolution { margin-right:auto }
+@supports not (aspect-ratio:1/1) {
+  .key i,.decision i,.brand svg { margin-right:6px }
+  .legend .key,.caption .key + .key,.tools button + button { margin-left:8px }
+  .legend .key:first-child { margin-left:0 }
+  .by { margin-left:9px }
+}
+@media (max-width:1160px) {
+  .pair button { flex-direction:column; align-items:flex-start }
+}
+@media (max-width:1010px) {
+  article { padding:16px }
+  .grid { gap:12px; grid-template-columns:1.12fr 1fr }
+  nav button { padding:10px 12px; flex-direction:column; align-items:flex-start }
+  .legend { gap:12px }
+}
+@media (max-width:790px) {
+  .wrap { width:min(94%,610px) }
+  .grid,footer { grid-template-columns:1fr }
+  .intro { padding:20px 0 16px }
+  .intro p { font-size:14px }
+  footer { gap:16px }
+  nav { gap:6px; margin-bottom:12px }
+  nav button { font-size:14px; padding:10px }
+  nav small { font-size:12px }
+  #chart { flex-basis:260px }
+  #explanation { min-height:0 }
+}
+@media (max-width:510px) {
+  .wrap { width:93% }
+  header .wrap { height:48px }
+  .brand { gap:5px; font-size:14px }
+  .brand svg { width:25px }
+  .by { padding-left:7px; font-size:11.5px; margin-left:1px }
+  .badge { font-size:10.5px; padding:4px 6px }
+  nav button { font-size:13.5px; padding:8px; align-items:center }
+  nav small { font-size:11.5px }
+  nav .unit { display:none }
+  article { padding:13px; border-radius:8px }
+  h2 { font-size:19px }
+  .legend { gap:11px; font-size:11.5px }
+  .key { gap:5px }
+  #chart { flex-basis:240px }
+  .pair button { padding:7px }
+  .pair small { font-size:11.5px }
+  table { font-size:12px }
+  thead { font-size:11.5px }
+  .compare .head { align-items:flex-start; flex-direction:column; gap:1px }
+}
+@media (max-width:365px) {
+  .brand svg { display:none }
+  nav button { padding:8px 3px; font-size:12px }
+  .badge { font-size:10px }
+  .legend { gap:8px; font-size:11px }
+  .pair small { font-size:10px }
+  table { font-size:11px }
+  thead { font-size:10px }
+  th,td { padding:6px 2px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg aria-hidden="true" width="32" height="28" viewBox="0 0 32 28">
+        <path fill="#102942" d="M1 2H31V9C18 3 14 17 1 11ZM1 19C14 25 18 11 31 17V26H1Z"/>
+        <path fill="#00796f" d="M1 13C14 19 18 5 31 11V15C18 9 14 23 1 17Z"/>
+      </svg>
+      PAL_fluid <span class="by">Yuri Koide</span>
+    </div>
+    <div class="badge">CPU demo · Synthetic labels</div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <h1>Which channels need a simulation?</h1>
+    <p>Two models predict friction and heat transfer. A mock oracle supplies synthetic labels for selected channels. The original research used OpenFOAM.</p>
+  </div>
+  <nav id="rounds" aria-label="Training rounds and change in the number of labels"></nav>
+  <div class="grid">
+    <article aria-labelledby="map-title">
+      <div class="head">
+        <h2 id="map-title">Selection map</h2>
+        <p><strong id="count"></strong> selected</p>
+      </div>
+      <div class="legend">
+        <span class="key uncertain"><i class="dot"></i>Disagreement</span>
+        <span class="key high_ra"><i class="dot"></i>High RA</span>
+        <span class="key screened"><i class="dot"></i>Screened out</span>
+      </div>
+      <div id="chart">
+        <svg id="plot" role="img" aria-label="Predicted RA and model disagreement. Pick a point or use the channel selector to inspect any design."></svg>
+        <div id="tooltip" hidden></div>
+      </div>
+      <div class="compare">
+        <div class="head">
+          <h3>Compare channels</h3>
+          <p>Pick a point to find its closest RA match.</p>
+        </div>
+        <div class="pair" id="pair"></div>
+      </div>
+    </article>
+    <article id="inspector" aria-label="Channel details">
+      <div class="head">
+        <select id="channel" aria-label="Choose a channel"></select>
+        <div class="tools">
+          <button id="prev" aria-label="Previous channel" title="Previous channel">
+            <svg width="16" height="16" aria-hidden="true"><path d="M10 2 L4 8 L10 14" stroke="currentColor" fill="none" stroke-width="1.8"/></svg>
+          </button>
+          <button id="next" aria-label="Next channel" title="Next channel">
+            <svg width="16" height="16" aria-hidden="true"><path d="M6 2 L12 8 L6 14" stroke="currentColor" fill="none" stroke-width="1.8"/></svg>
+          </button>
+        </div>
+      </div>
+      <svg id="mask" role="img" aria-label="Binary channel mask" shape-rendering="crispEdges">
+        <path id="solid" fill="#102942"/>
+      </svg>
+      <div class="caption">
+        <span id="resolution"></span>
+        <span class="key"><i class="swatch"></i>Solid</span>
+        <span class="key"><i class="swatch water"></i>Fluid</span>
+      </div>
+      <div aria-live="polite">
+        <div id="decision" class="decision"><i class="dot"></i><span id="why"></span></div>
+        <p id="explanation"></p>
+      </div>
+      <table aria-label="Model predictions and synthetic label for the channel">
+        <thead><tr><th>Source</th><th>Friction C<sub>f</sub></th><th>Heat transfer St</th></tr></thead>
+        <tbody id="values"></tbody>
+      </table>
+    </article>
+  </div>
+  <footer>
+    <div>
+      <h3>How selection works</h3>
+      <p>Each generator selects up to three channels that meet its disagreement threshold. From round 2, the two highest valid RA scores also qualify. A channel that qualifies twice receives one label.</p>
+      <p class="meta" id="meta"></p>
+    </div>
+    <div>
+      <h3>How to read the map</h3>
+      <p>Higher RA means more predicted heat transfer per unit of friction. Disagreement measures model spread using the root mean square of the two relative standard deviations. Axis ranges adjust each round.</p>
+    </div>
+  </footer>
+</main>
+<script id="data" type="application/json">__PAL_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const [height, width] = data.shape;
+const percent = score => (score * 100).toFixed(score < .01 ? 3 : 2) + "%";
+const ratio = value => value > 0 ? value.toFixed(4) : "invalid";
+const isSelected = c => c.reason !== "screened";
+const reasons = {
+  uncertain: "Selected for disagreement",
+  high_ra: "Selected for high RA",
+  screened: "Screened out"
+};
+let round, channels, current, pair;
+$("mask").setAttribute("viewBox", "0 0 " + width + " " + height);
+$("resolution").textContent = width + " × " + height + " cells";
+
+// Preserve the exact raster. Combine consecutive solid cells into one SVG path per row.
+function showMask(c) {
+  const packed = atob(c.mask);
+  const solid = bit => packed.charCodeAt(bit >> 3) & (128 >> (bit & 7));
+  let path = "";
+  for (let y = 0; y < height; y++) {
+    let x = 0;
+    while (x < width) {
+      if (!solid(y * width + x)) { x++; continue; }
+      const start = x;
+      while (x < width && solid(y * width + x)) x++;
+      path += "M" + start + " " + y + "H" + x + "v1H" + start + "Z";
+    }
+  }
+  $("solid").setAttribute("d", path);
+  $("mask").setAttribute("aria-label", "Solid and fluid cells in " + c.id);
+}
+
+function showDecision(c) {
+  const cutoff = round.thresholds[c.generator - 1];
+  const rank = channels.filter(x => x.ra > 0).sort((a,b) => b.ra - a.ra).indexOf(c) + 1;
+  const rankText = rank ? "RA " + ratio(c.ra) + " ranks #" + rank : "RA is outside the valid range";
+  const gate = "Generator " + c.generator + " cutoff " + percent(cutoff);
+  let detail = "Disagreement " + percent(c.score) + " · " + gate + ". ";
+  if (c.reason === "uncertain") {
+    detail += "This design met the cutoff and ranked in the top three for its generator.";
+  } else if (c.reason === "high_ra") {
+    detail += rankText + " across both generators, earning a label.";
+  } else if (c.score >= cutoff) {
+    detail += "Three channels from this generator took the available disagreement slots.";
+  } else {
+    detail += round.round === 1 ? "Only disagreement qualifies in round 1." :
+      rankText + " across both generators. No label was requested.";
+  }
+  $("why").textContent = reasons[c.reason];
+  $("decision").className = "decision " + c.reason;
+  $("explanation").textContent = detail;
+}
+
+function showPredictions(c) {
+  const rows = c.predictions.map((v,i) => ["Model " + (i + 1), v]);
+  rows.push(["Ensemble mean", c.mean], ["Synthetic label", c.label]);
+  $("values").textContent = "";
+  for (const [source, values] of rows) {
+    const row = $("values").insertRow();
+    const label = document.createElement("th");
+    label.scope = "row";
+    label.textContent = source;
+    row.append(label);
+    if (values) {
+      for (const value of values) row.insertCell().textContent = value.toPrecision(5);
+    } else {
+      row.className = "missing";
+      const empty = row.insertCell();
+      empty.colSpan = 2;
+      empty.textContent = "No label requested";
+    }
+  }
+}
+
+// Hold the comparison fixed while switching. A fresh pick finds the closest
+// predicted RA among channels on the other side of the selection decision.
+function compare(c) {
+  const other = channels.filter(x => isSelected(c) !== isSelected(x))
+    .sort((a,b) => Math.abs(a.ra - c.ra) - Math.abs(b.ra - c.ra))[0];
+  pair = [c, other].filter(Boolean).sort((a,b) => isSelected(b) - isSelected(a));
+  $("pair").textContent = "";
+  for (const item of pair) {
+    const button = document.createElement("button");
+    button.className = item.reason;
+    button.title = "Inspect " + item.id;
+    button.innerHTML = '<span class="key"><i class="dot"></i>' +
+      (isSelected(item) ? "Selected" : "Screened out") + '</span><small>RA ' +
+      ratio(item.ra) + ' · ' + percent(item.score) + '</small>';
+    button.onclick = () => inspect(item, true);
+    $("pair").append(button);
+  }
+}
+
+function inspect(c, keepPair = false) {
+  current = c;
+  $("channel").value = c.id;
+  if (!keepPair) compare(c);
+  pair.forEach((item, i) => $("pair").children[i].setAttribute("aria-pressed", item === c));
+  showMask(c);
+  showDecision(c);
+  showPredictions(c);
+  plot();
+}
+
+// Compute ticks after layout so the chart stays legible at phone width.
+function scale(values, target, low, high) {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || Math.abs(max) * 0.1 || 1;
+  const base = 10 ** Math.floor(Math.log10(span / target));
+  const step = base * ([1,2,2.5,5,10].find(x => x * base >= span / target) || 10);
+  const first = Math.floor((min - span * .04) / step);
+  const last = Math.ceil((max + span * .04) / step);
+  const map = value => low + (high - low) * (value / step - first) / (last - first);
+  const digits = Math.max(0, -Math.floor(Math.log10(step)) + (step / base === 2.5 ? 1 : 0));
+  const ticks = [];
+  for (let i=first; i<=last; i++) ticks.push([map(i * step), (i * step).toFixed(digits)]);
+  return { map, ticks };
+}
+
+function plot() {
+  const svg = $("plot");
+  const w = svg.clientWidth, h = svg.clientHeight;
+  if (!w || !h || !current) return;
+  const left = 60, right = w - 21, top = 16, bottom = h - 48;
+  const X = scale(channels.map(c => c.ra), Math.max(3,Math.floor((right-left)/68)), left, right);
+  const Y = scale(channels.map(c => c.score * 100), 5, bottom, top);
+  svg.textContent = "";
+  $("tooltip").hidden = true;
+  function add(tag, attrs, text, parent = svg) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const name in attrs) el.setAttribute(name, attrs[name]);
+    if (text !== null && text !== undefined) el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+  const line = (x1,y1,x2,y2,stroke) => add("line", {x1,y1,x2,y2,stroke});
+  for (const [pos, label] of X.ticks) {
+    line(pos,top,pos,bottom,"var(--grid)");
+    add("text",{ x:pos, y:bottom+18, "text-anchor":"middle" },label);
+  }
+  for (const [pos, label] of Y.ticks) {
+    line(left,pos,right,pos,"var(--grid)");
+    add("text",{ x:left-9, y:pos+4, "text-anchor":"end" },label);
+  }
+  const title = { class:"axis", "text-anchor":"middle" };
+  add("text",{ ...title, x:(left+right)/2, y:h-5 }, "Predicted RA  =  2 St / Cf");
+  add("text",{ ...title, transform:"translate(13 " + (top+bottom)/2 + ") rotate(-90)" },
+      "Disagreement (%)");
+  const byFocus = c => c === current ? 2 : Number(isSelected(c));
+  const points = channels.slice().sort((a,b) => byFocus(a)-byFocus(b));
+  for (const c of points) {
+    const x = X.map(c.ra), y = Y.map(c.score * 100);
+    const group = add("g", {
+      transform:"translate(" + x + " " + y + ")",
+      class:"point " + c.reason + (c===current ? " current" : "")
+    });
+    add("circle", {r:10.5, class:"halo"}, null, group);
+    if (c.reason === "high_ra") {
+      add("path", {d:"M0 -8L8 0L0 8L-8 0Z", fill:"var(--accent)", stroke:"white"}, null, group);
+    } else {
+      const selected = isSelected(c);
+      add("circle", { r:selected ? 6.7 : 4.7, fill:selected ? "var(--accent)" : "white",
+        stroke:selected ? "white" : "var(--accent)", "stroke-width":1.6 }, null, group);
+    }
+    add("circle", {r:10, fill:"transparent"}, null, group);
+    const same = channels.filter(p => p.score === c.score && p.ra === c.ra);
+    group.onpointerenter = event => {
+      if (event.pointerType === "touch") return;
+      const tip = $("tooltip");
+      const name = same.length > 1 ? same.length + " designs" : c.id;
+      tip.textContent = name + " · RA " + ratio(c.ra) + " · " + percent(c.score);
+      tip.hidden = false;
+      tip.style.left = Math.max(0, Math.min(w-tip.offsetWidth, x-tip.offsetWidth/2)) + "px";
+      tip.style.top = (y<43 ? y+13 : y-tip.offsetHeight-13) + "px";
+    };
+    group.onpointerleave = () => { $("tooltip").hidden = true; };
+    group.onclick = () => {
+      inspect(same[(same.indexOf(current) + 1) % same.length]);
+      if (matchMedia("(max-width:790px)").matches) $("inspector").scrollIntoView({block:"nearest"});
+    };
+  }
+}
+
+function changeRound(entry) {
+  round = entry;
+  channels = entry.candidates;
+  data.rounds.forEach((r, i) => $("rounds").children[i].setAttribute("aria-pressed", r === entry));
+  $("count").textContent = channels.filter(isSelected).length + " of " + channels.length;
+  const locations = new Set(channels.map(c => c.ra + "/" + c.score));
+  const overlap = locations.size === channels.length ? "" : " · " + locations.size + " distinct points";
+  $("meta").textContent = "Seed " + data.seed + " · Model version " + round.model_version +
+    " · Training labels " + round.train_before + " → " + round.train_after + overlap;
+  $("channel").textContent = "";
+  for (const c of channels) $("channel").add(new Option(c.id, c.id));
+  const selected = channels.filter(isSelected);
+  inspect((selected.length ? selected : channels).slice().sort((a,b) => b.score - a.score)[0]);
+}
+for (const r of data.rounds) {
+  const tab = document.createElement("button");
+  tab.innerHTML = "Round " + r.round + "<small>" + r.train_before + " → " + r.train_after +
+    '<span class="unit"> labels</span></small>';
+  tab.onclick = () => changeRound(r);
+  $("rounds").append(tab);
+}
+$("channel").onchange = e => inspect(channels[e.target.selectedIndex]);
+function step(direction) {
+  inspect(channels[(channels.indexOf(current) + direction + channels.length) % channels.length]);
+}
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+changeRound(data.rounds.slice().reverse().find(r => r.candidates.some(c => c.reason === "high_ra")) || data.rounds[0]);
+new ResizeObserver(plot).observe($("chart"));
+</script>
+</body>
+</html>
