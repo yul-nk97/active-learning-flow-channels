@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pal-fluid-demo"
+version = "0.1.0"
+description = "Active learning for flow channel design with a portable CPU example"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+readme = "README.md"
+
+[project.optional-dependencies]
+mpi = ["mpi4py>=3.1"]
+geometry = ["splipy>=1.7"]
+
+[tool.setuptools]
+packages = ["pal_fluid"]
+
+[tool.setuptools.package-data]
+pal_fluid = ["viewer.html"]
