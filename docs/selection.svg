@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="404" viewBox="0 0 1152 404">
+<title>Three example channel geometries and their selection decisions</title>
+<rect width="1152" height="404" fill="#f3f7fa"/>
+<g font-family="Liberation Sans, Arial, sans-serif">
+<text x="32" y="38" text-anchor="start" font-size="15" font-weight="700" fill="#006c68">FLOW CHANNEL DESIGN     /     SYNTHETIC EXAMPLE</text>
+<text x="1120" y="38" text-anchor="end" font-size="16" font-weight="700" fill="#4d647a">Round 2 of 4</text>
+<text x="32" y="82" text-anchor="start" font-size="33" font-weight="700" fill="#102942">8 of 24 channels selected for evaluation</text>
+<text x="32" y="112" text-anchor="start" font-size="18" font-weight="400" fill="#4d647a">Each panel shows one candidate. Dark cells are solid walls. Light cells are fluid.</text>
+<text x="32" y="158" text-anchor="start" font-size="22" font-weight="700" fill="#006c68">Disagreement</text>
+<text x="376" y="158" text-anchor="end" font-size="15" font-weight="400" fill="#4d647a">R02-G02-P07</text>
+<g transform="translate(32 176) scale(2.6875)" shape-rendering="crispEdges"><rect width="128" height="32" fill="#a5e1da"/><path d="M0 0h128v1H0zM0 1h128v1H0zM0 2h128v1H0zM0 3h128v1H0zM0 4h64v1H0zM87 4h41v1H87zM0 5h42v1H0zM104 5h24v1H104zM0 6h31v1H0zM113 6h15v1H113zM0 7h22v1H0zM120 7h8v1H120zM2 8h9v1H2zM6 28h89v1H6zM0 29h128v1H0zM0 30h128v1H0zM0 31h128v1H0z" fill="#102942"/></g>
+<text x="32" y="297" text-anchor="start" font-size="17" font-weight="400" fill="#4d647a">Disagreement</text>
+<text x="376" y="297" text-anchor="end" font-size="18" font-weight="700" fill="#102942">0.363%</text>
+<text x="32" y="326" text-anchor="start" font-size="17" font-weight="400" fill="#4d647a">Predicted RA</text>
+<text x="376" y="326" text-anchor="end" font-size="18" font-weight="700" fill="#102942">0.4884</text>
+<path d="M32 345h344" stroke="#bfd0dc"/>
+<text x="32" y="377" text-anchor="start" font-size="18" font-weight="700" fill="#006c68">Request label</text>
+<text x="404" y="158" text-anchor="start" font-size="22" font-weight="700" fill="#ad4813">High RA</text>
+<text x="748" y="158" text-anchor="end" font-size="15" font-weight="400" fill="#4d647a">R02-G02-P09</text>
+<g transform="translate(404 176) scale(2.6875)" shape-rendering="crispEdges"><rect width="128" height="32" fill="#a5e1da"/><path d="M0 0h128v1H0zM0 1h128v1H0zM0 2h128v1H0zM0 3h128v1H0zM0 4h58v1H0zM92 4h36v1H92zM0 5h36v1H0zM109 5h19v1H109zM0 6h21v1H0zM121 6h7v1H121zM0 28h128v1H0zM0 29h128v1H0zM0 30h128v1H0zM0 31h128v1H0z" fill="#102942"/></g>
+<text x="404" y="297" text-anchor="start" font-size="17" font-weight="400" fill="#4d647a">Disagreement</text>
+<text x="748" y="297" text-anchor="end" font-size="18" font-weight="700" fill="#102942">0.356%</text>
+<text x="404" y="326" text-anchor="start" font-size="17" font-weight="400" fill="#4d647a">Predicted RA</text>
+<text x="748" y="326" text-anchor="end" font-size="18" font-weight="700" fill="#102942">0.4905</text>
+<path d="M404 345h344" stroke="#bfd0dc"/>
+<text x="404" y="377" text-anchor="start" font-size="18" font-weight="700" fill="#ad4813">Request label</text>
+<text x="776" y="158" text-anchor="start" font-size="22" font-weight="700" fill="#4d647a">Screened out</text>
+<text x="1120" y="158" text-anchor="end" font-size="15" font-weight="400" fill="#4d647a">R02-G01-P05</text>
+<g transform="translate(776 176) scale(2.6875)" shape-rendering="crispEdges"><rect width="128" height="32" fill="#a5e1da"/><path d="M0 0h128v1H0zM0 1h128v1H0zM0 2h128v1H0zM0 3h128v1H0zM0 4h128v1H0zM0 5h128v1H0zM58 26h33v1H58zM33 27h82v1H33zM0 28h128v1H0zM0 29h128v1H0zM0 30h128v1H0zM0 31h128v1H0z" fill="#102942"/></g>
+<text x="776" y="297" text-anchor="start" font-size="17" font-weight="400" fill="#4d647a">Disagreement</text>
+<text x="1120" y="297" text-anchor="end" font-size="18" font-weight="700" fill="#102942">0.324%</text>
+<text x="776" y="326" text-anchor="start" font-size="17" font-weight="400" fill="#4d647a">Predicted RA</text>
+<text x="1120" y="326" text-anchor="end" font-size="18" font-weight="700" fill="#102942">0.4811</text>
+<path d="M776 345h344" stroke="#bfd0dc"/>
+<text x="776" y="377" text-anchor="start" font-size="18" font-weight="700" fill="#4d647a">Use prediction</text>
+</g>
+</svg>
